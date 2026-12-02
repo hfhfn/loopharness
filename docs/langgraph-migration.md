@@ -24,7 +24,7 @@
 |---|---:|---|---|
 | `server.py` | 586 | 路由、App 状态、配置、SSE、静态托管、学习模式端点混在一个文件 | ✅ 拆成 `server/`：`app` / `routes` / `sse` / `static` / `config` / `runner` |
 | `learning/bridge.py` | 558 | 路径挂载、trace 映射、上下文拆账、压缩元数据、`LearnSession` 混在一起 | ✅ 拆成 `paths` / `mapping` / `context` / `session`，`bridge.py` 保留兼容 |
-| `harness.py` | 428 | 系统提示词、工具上下文 DTO、编排、循环、工具调用、事件 note 混在一起 | ✅ 抽 `prompting.py` / `session_context.py` / `constants.py`；本体迁到 `engines/harness.py` |
+| `harness.py` | 428 | 系统提示词、工具上下文 DTO、编排、循环、工具调用、事件 note 混在一起 | ✅ 抽 `prompting.py` / `session_context.py` / `constants.py`；本体迁到 `engines/native.py` |
 | `tools/misc.py` | 158 | `get_time` / `get_weather` / `web_fetch` 混装，名字太泛 | ✅ 拆 `time_tool.py` / `web_tools.py` |
 | `tools/agentic.py` | 127 | `memory` / `todo` / `ask_user` / `subagent` 混装，名字太泛 | ✅ 一工具一文件 |
 | `tokens.py` + `compaction.py` | 94 + 113 | 都属于上下文管理，却散在根目录 | 暂留根目录：名字已清晰、行数小，分包收益有限 |
@@ -51,7 +51,7 @@ loopharness/
 ├── memory.py                 # 记忆 + 待办
 ├── sessions.py               # 会话落盘
 ├── engines/                  # ★ 双引擎
-│   ├── harness.py             #   原生引擎：五阶段 + Agent Loop（零依赖）
+│   ├── native.py             #   原生引擎：五阶段 + Agent Loop（零依赖）
 │   └── langgraph/            #   LangGraph 1.x 引擎
 │       ├── engine.py         #     引擎门面：chat / state / reset / close
 │       ├── graph.py          #     StateGraph 装配

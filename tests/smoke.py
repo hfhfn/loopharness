@@ -4,7 +4,7 @@ import time
 
 sys.path.insert(0, ".")
 
-from loopharness.engines.harness import Harness
+from loopharness.engines.native import Harness
 from loopharness.llm.mock_model import MockChatModel
 from loopharness.tools import default_toolbox
 

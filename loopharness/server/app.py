@@ -3,7 +3,7 @@ import os
 import threading
 from pathlib import Path
 
-from ..engines.harness import Harness
+from ..engines.native import Harness
 from ..learning import scenarios as learn_scenarios
 from ..learning import (LearnSession, attach_compaction_meta,
                         available as learn_available)

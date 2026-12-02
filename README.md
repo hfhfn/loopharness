@@ -174,7 +174,7 @@ loopharness/
 │   ├── memory.py           跨轮记忆 + 待办
 │   ├── sessions.py         会话落盘
 │   ├── engines/            ★ 双引擎
-│   │   ├── harness.py       原生引擎：五阶段 + Agent Loop（零依赖）
+│   │   ├── native.py       原生引擎：五阶段 + Agent Loop（零依赖）
 │   │   └── langgraph/      LangGraph 1.x 引擎（可选依赖）
 │   │       ├── engine.py   引擎门面：chat / state / reset / close
 │   │       ├── graph.py    StateGraph 装配
@@ -262,7 +262,7 @@ loopharness/
 
 **为什么叫 LoopHarness？** `Harness` 是架构术语（模型 + 工具 + 循环的承载结构），`Loop` 是这个工程真正的秘密 —— 一张不断变长的工具清单，加一个 `while True`。相比 `ToyHarness`，它不再暗示「玩具」，而是直接说明「一个把循环拆开给你看的挽具」。
 
-**为什么默认不用框架？** Anthropic 在《Building effective agents》里写：表现最好的 Agent 实现，没有一个用复杂框架。原生引擎的全部逻辑在一个 400 行的 `engines/harness.py` 里，读得完。LangGraph 引擎是可选对照实现，用来展示同一套能力如何映射到 `StateGraph`、检查点和 `interrupt()`，不替代原生路径。
+**为什么默认不用框架？** Anthropic 在《Building effective agents》里写：表现最好的 Agent 实现，没有一个用复杂框架。原生引擎的全部逻辑在一个 400 行的 `engines/native.py` 里，读得完。LangGraph 引擎是可选对照实现，用来展示同一套能力如何映射到 `StateGraph`、检查点和 `interrupt()`，不替代原生路径。
 
 **为什么不用 mermaid 画时序图？** 原版的视觉语言（黑色胶囊泳道头、薄荷绿节点框、圆角 loop 框、参数气泡）都不是 mermaid 默认主题能做的。要还原就得自己算坐标、自己画 path。`seq.js` 约 280 行。
 

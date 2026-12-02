@@ -3,6 +3,6 @@
 - ``native``    零依赖的原生 Harness
 - ``langgraph`` LangGraph 1.x StateGraph 引擎（可选依赖）
 """
-from .harness import Harness
+from .native import Harness
 
 __all__ = ["Harness"]
