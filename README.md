@@ -300,6 +300,15 @@ node tests/seq_test.js
 
 ---
 
+## Roadmap
+
+- **[完整流式恢复](docs/roadmap.md)** —— SSE 事件 `id`、服务端回放、客户端退避、幂等、pending approval 恢复。
+  当前只支持已完成回合的会话历史恢复；进行中的回合、断线期间的事件、审批卡和崩溃恢复都还没覆盖。
+
+更多候选优化见 [docs/roadmap.md](docs/roadmap.md)。
+
+---
+
 ## License
 
 MIT

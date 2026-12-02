@@ -259,4 +259,5 @@ python tests/langgraph_smoke.py
 1. 给 `tests/` 加 `pytest` 配置，保留现有零依赖脚本作为 e2e 入口；
 2. 可选：把 `guardrails` / `approval` 收进 `safety/`，`tokens` / `compaction` 收进 `context/`；
 3. 可选：把 LangGraph 设为默认引擎（目前默认 `native`，保留零依赖路径）；
-4. 可选：把学习模式也做成一个 LangGraph 旁路图，彻底统一两套运行方式。
+4. 可选：把学习模式也做成一个 LangGraph 旁路图，彻底统一两套运行方式；
+5. **完整流式恢复**：SSE `id` / 服务端回放 / 客户端退避 / 幂等 / pending approval 恢复，详见 [roadmap.md](roadmap.md)。
