@@ -1,0 +1,610 @@
+/* ============================================================
+   LoopHarness · 右侧观测面板
+   SEQUENCE 执行时序 / CONTEXT 上下文构成 / COMPACTION 上下文压缩
+   ============================================================ */
+
+.panel {
+    background: var(--sidebar);
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ---- 拖拽调宽 ---- */
+
+.panel-resizer {
+    position: absolute;
+    left: -3px;
+    top: 0;
+    bottom: 0;
+    width: 7px;
+    cursor: col-resize;
+    z-index: 20;
+}
+
+.panel-resizer::after {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 2px;
+    height: 34px;
+    border-radius: 2px;
+    background: var(--line);
+    transition: background .15s;
+}
+
+.panel-resizer:hover::after { background: var(--green); }
+
+.panel-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 14px 14px 20px;
+}
+
+/* ==================== 卡片通用 ==================== */
+
+.pcard {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    margin-bottom: 12px;
+    overflow: hidden;
+}
+
+.pcard-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 13px 8px;
+}
+
+.pcard-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.pcard-title .cn { letter-spacing: .02em; }
+
+.pcard-sub {
+    font-size: 10px;
+    color: var(--faint);
+    letter-spacing: .02em;
+    white-space: nowrap;
+}
+
+.pcard-tools {
+    margin-left: auto;
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+}
+
+.pcard-tool {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+    transition: all .12s;
+}
+
+.pcard-tool:hover { background: var(--line-soft); color: var(--ink-2); }
+.pcard-tool svg { width: 12px; height: 12px; }
+
+.pcard-body { padding: 0 13px 12px; }
+
+/* ==================== SEQUENCE 执行时序 ==================== */
+
+.seq-wrap {
+    padding: 4px 8px 6px;
+    overflow: auto;
+    max-height: 300px;
+}
+
+.seq-svg { display: block; width: 100%; height: auto; }
+
+/* 泳道头：黑色胶囊 */
+.seq-lane-pill { fill: var(--seq-lane); }
+.seq-lane-text {
+    fill: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    text-anchor: middle;
+    font-family: var(--font);
+}
+
+/* 生命线 */
+.seq-lifeline {
+    stroke: var(--seq-lifeline);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+}
+
+/* 节点框（Harness 泳道上的绿色描边圆角框） */
+.seq-node {
+    fill: var(--seq-node-bg);
+    stroke: var(--seq-node-bd);
+    stroke-width: 1;
+    rx: 5;
+}
+
+.seq-node-text {
+    fill: var(--green);
+    font-size: 9.5px;
+    font-weight: 600;
+    font-family: var(--font);
+}
+
+/* 消息箭头 */
+.seq-msg-call { stroke: var(--seq-call); stroke-width: 1.3; fill: none; }
+.seq-msg-return { stroke: var(--seq-return); stroke-width: 1.3; fill: none; stroke-dasharray: 4 3; }
+.seq-msg-guard { stroke: var(--seq-guard); stroke-width: 1.3; fill: none; }
+
+.seq-arrow-call { fill: var(--seq-call); }
+.seq-arrow-return { fill: var(--seq-return); }
+.seq-arrow-guard { fill: var(--seq-guard); }
+
+/* 连线标注文字 */
+.seq-label {
+    font-size: 9px;
+    fill: var(--ink-2);
+    font-family: var(--font);
+}
+.seq-label-return { fill: var(--green); }
+.seq-label-guard { fill: var(--seq-guard); }
+
+/* 参数气泡 */
+.seq-param {
+    fill: var(--seq-param-bg);
+    stroke: var(--line);
+    stroke-width: .8;
+    rx: 4;
+}
+.seq-param-text {
+    font-size: 8.5px;
+    fill: var(--ink-2);
+    font-family: var(--mono);
+}
+
+/* loop 框：细线大圆角 */
+.seq-loop {
+    fill: none;
+    stroke: var(--line);
+    stroke-width: 1;
+    rx: 7;
+}
+.seq-loop-text {
+    font-size: 8px;
+    fill: var(--faint);
+    font-family: var(--mono);
+}
+
+/* 图例 */
+.seq-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 5px 8px;
+    font-size: 9.5px;
+    color: var(--faint);
+}
+
+.seq-legend .item { display: flex; align-items: center; gap: 4px; }
+.seq-legend .line {
+    width: 14px;
+    height: 0;
+    border-top: 1.3px solid var(--seq-call);
+}
+.seq-legend .line.ret { border-top-style: dashed; border-color: var(--seq-return); }
+.seq-legend .line.guard { border-color: var(--seq-guard); }
+
+.seq-loop-badge {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--muted);
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--line-soft);
+}
+
+/* 空态 */
+.seq-empty {
+    padding: 26px 14px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--faint);
+    line-height: 1.7;
+}
+
+/* ==================== CONTEXT 上下文构成 ==================== */
+
+.ctx-total {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.ctx-total .unit { font-size: 10px; color: var(--faint); font-weight: 400; }
+
+/* 堆叠条 */
+.ctx-bar {
+    display: flex;
+    height: 10px;
+    border-radius: var(--r-pill);
+    overflow: hidden;
+    background: var(--line-soft);
+    margin: 2px 0 11px;
+}
+
+.ctx-seg {
+    height: 100%;
+    min-width: 2px;
+    transition: flex-grow .35s ease, background .2s;
+    position: relative;
+}
+
+.ctx-seg:hover { filter: brightness(.92); }
+
+.ctx-seg[data-kind="system"] { background: var(--ctx-system); }
+.ctx-seg[data-kind="tools"] { background: var(--ctx-tools); }
+.ctx-seg[data-kind="assistant"] { background: var(--ctx-assistant); }
+.ctx-seg[data-kind="tool_result"] { background: var(--ctx-tool); }
+.ctx-seg[data-kind="user"] { background: var(--ctx-user); }
+
+/* 拆账列表 */
+.ctx-list { display: flex; flex-direction: column; }
+
+.ctx-row {
+    display: grid;
+    grid-template-columns: 8px 1fr auto auto;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 1px;
+    font-size: 11.5px;
+    border-bottom: 1px dashed var(--line-soft);
+}
+
+.ctx-row:last-child { border-bottom: none; }
+
+.ctx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.ctx-row[data-kind="system"] .ctx-dot { background: var(--ctx-system); }
+.ctx-row[data-kind="tools"] .ctx-dot { background: var(--ctx-tools); }
+.ctx-row[data-kind="assistant"] .ctx-dot { background: var(--ctx-assistant); }
+.ctx-row[data-kind="tool_result"] .ctx-dot { background: var(--ctx-tool); }
+.ctx-row[data-kind="user"] .ctx-dot { background: var(--ctx-user); }
+
+.ctx-name { color: var(--ink-2); white-space: nowrap; }
+.ctx-name .times { color: var(--faint); font-size: 10.5px; margin-left: 2px; }
+
+.ctx-tokens {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 34px;
+}
+
+.ctx-pct {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 30px;
+}
+
+.ctx-note {
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--line-soft);
+    font-size: 10px;
+    color: var(--faint);
+    line-height: 1.62;
+}
+
+.ctx-note b { color: var(--muted); font-weight: 600; }
+
+/* ==================== COMPACTION 上下文压缩 ==================== */
+
+/* 策略胶囊 */
+.comp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+}
+
+.comp-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--r-pill);
+    background: var(--amber-soft);
+    border: 1px solid var(--amber-border);
+    color: #8a6a2e;
+    white-space: nowrap;
+}
+
+/* 水位 */
+.comp-water {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 5px;
+}
+
+.comp-water .label { font-size: 10.5px; color: var(--muted); }
+
+.comp-water .num {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.comp-water .num .max { color: var(--faint); font-weight: 400; }
+
+.comp-progress {
+    height: 5px;
+    border-radius: var(--r-pill);
+    background: var(--line-soft);
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+
+.comp-progress-fill {
+    height: 100%;
+    border-radius: var(--r-pill);
+    background: linear-gradient(90deg, var(--green), var(--amber));
+    transition: width .4s ease;
+    min-width: 0;
+}
+
+.comp-progress-fill.hot {
+    background: linear-gradient(90deg, var(--amber), var(--red));
+}
+
+.comp-hint {
+    font-size: 10px;
+    color: var(--faint);
+    margin-bottom: 12px;
+}
+
+.comp-hint b { color: var(--amber); font-weight: 600; }
+
+/* 压缩算法流程图：四张卡 + 三个连接符，用 grid 分列，
+   保证连接符不被压扁，卡片等宽且文字可换行不折断。 */
+.comp-flow {
+    display: grid;
+    grid-template-columns: 1fr 8px 1fr 6px 1fr 8px 1fr;
+    align-items: stretch;
+    gap: 0;
+    margin-bottom: 8px;
+}
+
+.comp-box {
+    min-width: 0;
+    border-radius: 6px;
+    padding: 7px 4px;
+    text-align: center;
+    border: 1px solid var(--line);
+    background: var(--bg);
+}
+
+.comp-box .num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.comp-box .cap {
+    display: block;
+    font-size: 9px;
+    color: var(--muted);
+    line-height: 1.35;
+    margin-top: 1px;
+    /* 中文按字折行是可读的；只有英文长词才需要断，交给浏览器默认 */
+    word-break: normal;
+    overflow-wrap: anywhere;
+    hyphens: none;
+}
+
+.comp-box.before { background: var(--bg); }
+.comp-box.old {
+    background: var(--amber-soft);
+    border-color: var(--amber-border);
+}
+.comp-box.old .num { color: var(--amber); }
+.comp-box.keep {
+    background: var(--green-soft);
+    border-color: var(--green-border);
+}
+.comp-box.keep .num { color: var(--green); }
+.comp-box.after { background: var(--bg); }
+
+.comp-arrow {
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+    font-size: 10px;
+    flex-shrink: 0;
+    width: 8px;
+}
+
+.comp-plus {
+    display: grid;
+    place-items: center;
+    color: var(--faint);
+    font-size: 12px;
+    flex-shrink: 0;
+    width: 6px;
+}
+
+.comp-note {
+    font-size: 10px;
+    color: var(--faint);
+    line-height: 1.6;
+    padding-top: 7px;
+    border-top: 1px dashed var(--line-soft);
+}
+
+.comp-note b { color: var(--amber); font-weight: 600; }
+
+/* 逐回合规模 sparkline */
+.comp-chart-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;          /* 窄栏时图例换下一行，而不是被挤扁 */
+    margin: 13px 0 5px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line-soft);
+}
+
+.comp-chart-head .label {
+    font-size: 10.5px;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.comp-chart-head .legend {
+    margin-left: auto;
+    display: flex;
+    gap: 9px;
+    font-size: 9.5px;
+    color: var(--faint);
+    flex-shrink: 0;
+}
+
+.comp-chart-head .legend .it {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    white-space: nowrap;      /* 每个图例项自身不折行 */
+}
+
+.comp-chart-head .legend .ln {
+    width: 11px;
+    height: 0;
+    border-top: 1.4px solid var(--green);
+}
+
+.comp-chart-head .legend .ln.thr {
+    border-top-style: dashed;
+    border-color: var(--amber);
+}
+
+.comp-chart { position: relative; }
+.comp-chart svg { display: block; width: 100%; height: auto; }
+
+.chart-line { fill: none; stroke: var(--green); stroke-width: 1.6; }
+.chart-area { fill: var(--green); opacity: .07; }
+.chart-thr { stroke: var(--amber); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.chart-dot { fill: var(--panel); stroke: var(--green); stroke-width: 1.6; }
+.chart-dot.hot { fill: var(--amber); stroke: var(--amber); }
+.chart-dot:hover { r: 4; }
+.chart-axis { stroke: var(--line-soft); stroke-width: 1; }
+.chart-label { font-size: 8px; fill: var(--faint); font-family: var(--mono); }
+
+.chart-tip {
+    position: absolute;
+    padding: 5px 8px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 10px;
+    border-radius: 5px;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .12s;
+    z-index: 10;
+    font-variant-numeric: tabular-nums;
+}
+
+.chart-tip.show { opacity: 1; }
+
+/* ==================== 全屏时序图 ==================== */
+
+.seq-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    background: rgba(28, 26, 22, .55);
+    backdrop-filter: blur(3px);
+    display: none;
+    place-items: center;
+    padding: 40px;
+}
+
+.seq-fullscreen.show { display: grid; animation: fade-in .2s ease; }
+
+.seq-fullscreen-inner {
+    background: var(--panel);
+    border-radius: var(--r-lg);
+    max-width: 1100px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    box-shadow: var(--shadow-lg);
+    padding: 20px 24px 24px;
+}
+
+/* 全屏里的时序图：给左右留白，避免泳道胶囊贴边 */
+#fsSeqWrap { padding: 2px 4px; }
+#fsSeqWrap .seq-svg { display: block; width: 100%; height: auto; }
+
+.seq-fullscreen-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.seq-fullscreen-head h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.seq-fullscreen-head .close {
+    margin-left: auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    color: var(--muted);
+    font-size: 15px;
+}
+
+.seq-fullscreen-head .close:hover { background: var(--line-soft); color: var(--ink); }

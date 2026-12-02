@@ -1,0 +1,8 @@
+# LangGraph 1.x 引擎的可选依赖
+# 原生引擎（默认）不需要安装任何第三方包。
+langgraph>=1.0,<2
+langchain>=1.0,<2
+langchain-openai>=1.0,<2
+
+# 可选：持久化检查点（进程重启后仍能恢复图状态）
+# langgraph-checkpoint-sqlite>=1.0,<2

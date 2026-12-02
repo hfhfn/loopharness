@@ -1,0 +1,171 @@
+/* ============================================================
+   LoopHarness · Design Tokens
+   暖灰中性底 + 白卡片 + 低饱和功能色。没有渐变、没有光晕。
+   所有颜色只在这里定义一次，组件不得硬编码。
+   ============================================================ */
+
+:root {
+    /* ---- 纸面暖中性底 ---- */
+    --bg:            #f7f6f2;
+    --panel:         #ffffff;
+    --sidebar:       #f2f1ec;
+    --ink:           #1f2328;
+    --ink-2:         #3c4043;
+    --muted:         #6f7378;
+    --faint:         #a3a6a2;
+    --line:          #e6e5e0;
+    --line-soft:     #eeede8;
+
+    /* ---- 功能色 ---- */
+    --green:         #2e8b6a;
+    --green-soft:    #eaf4ef;
+    --green-border:  #c4e0d4;
+
+    --amber:         #c98a2e;
+    --amber-soft:    #fdf6e7;
+    --amber-border:  #f0dcae;
+
+    --red:           #d0453f;
+    --red-soft:      #fbeceb;
+    --red-border:    #f0cdca;
+
+    --blue:          #3b82f6;
+    --violet:        #8b5cf6;
+    --slate:         #8a8d8a;
+    --teal:          #2f8b86;
+
+    /* ---- 数据可视化（上下文拆账五色） ---- */
+    --ctx-system:    #5b8def;
+    --ctx-tools:     #8b5cf6;
+    --ctx-assistant: #2e8b6a;
+    --ctx-tool:      #c98a2e;
+    --ctx-user:      #8a8d8a;
+
+    /* ---- 时序图 ---- */
+    --seq-lane:      #1f2328;
+    --seq-lifeline:  #dedcd4;
+    --seq-call:      #26282b;
+    --seq-return:    #2e8b6a;
+    --seq-guard:     #d0453f;
+    --seq-node-bg:   #eaf4ef;
+    --seq-node-bd:   #2e8b6a;
+    --seq-param-bg:  #f1f0ea;
+
+    /* ---- 代码块 ---- */
+    --code-bg:       #2a251f;
+    --code-ink:      #ece7dc;
+
+    /* ---- 圆角 ---- */
+    --r-sm: 8px;
+    --r:    12px;
+    --r-lg: 14px;
+    --r-pill: 999px;
+
+    /* ---- 字体 ---- */
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --mono: "SF Mono", "JetBrains Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --serif: "Noto Serif SC", "Songti SC", "STSong", Georgia, serif;
+
+    /* ---- 阴影（克制） ---- */
+    --shadow-sm: 0 1px 2px rgba(40, 36, 30, .05);
+    --shadow:    0 2px 8px rgba(40, 36, 30, .06);
+    --shadow-lg: 0 14px 44px rgba(40, 36, 30, .16);
+
+    /* ---- 右栏宽度（可拖拽） ---- */
+    --panel-w: 460px;
+    --sidebar-w: 252px;
+}
+
+/* ============================================================
+   主题：只换变量，不动结构
+   ============================================================ */
+
+html[data-theme="mist"] {
+    --bg: #f4f7f5; --panel: #ffffff; --sidebar: #eaf0ed;
+    --ink: #16211d; --ink-2: #33443e; --muted: #6b7b75; --faint: #9daba5;
+    --line: #dde7e2; --line-soft: #e8f0ec;
+    --green: #2e6e5c; --green-soft: #e6f2ec; --green-border: #bfdbcd;
+    --amber: #a8762a; --amber-soft: #f8f1e3; --amber-border: #e6d5ae;
+    --blue: #3d7a99; --violet: #6f7fbf;
+    --ctx-system: #3d7a99; --ctx-tools: #6f7fbf;
+}
+
+html[data-theme="ink"] {
+    --bg: #f6f6f5; --panel: #ffffff; --sidebar: #eeeeec;
+    --ink: #1a1a1a; --ink-2: #383838; --muted: #6e6e6e; --faint: #a0a0a0;
+    --line: #e2e2e0; --line-soft: #ececea;
+    --green: #3f6b52; --green-soft: #ecf2ee; --green-border: #cadcd2;
+    --amber: #8a6116; --amber-soft: #f7f0de; --amber-border: #e6d6ab;
+    --blue: #4a5f7a; --violet: #6a6a8a;
+    --ctx-system: #4a5f7a; --ctx-tools: #6a6a8a;
+}
+
+html[data-theme="dusk"] {
+    --bg: #f4f5f9; --panel: #ffffff; --sidebar: #eaecf4;
+    --ink: #171a26; --ink-2: #333a4d; --muted: #6c7387; --faint: #9ea4b4;
+    --line: #dee1ec; --line-soft: #e9ebf4;
+    --green: #2f6b6b; --green-soft: #e6f1f1; --green-border: #c3dcda;
+    --amber: #a8762a; --amber-soft: #f8f1e3; --amber-border: #e6d5ae;
+    --blue: #33528a; --violet: #6b5fa8;
+    --ctx-system: #33528a; --ctx-tools: #6b5fa8;
+}
+
+html[data-theme="snow"] {
+    --bg: #fafafa; --panel: #ffffff; --sidebar: #f3f3f3;
+    --ink: #18181b; --ink-2: #3f3f46; --muted: #71717a; --faint: #a1a1aa;
+    --line: #e4e4e7; --line-soft: #efeff1;
+    --green: #2f7d5e; --green-soft: #edf6f1; --green-border: #cbe3d7;
+    --amber: #b07d28; --amber-soft: #fdf7ea; --amber-border: #f0dcb4;
+}
+
+html[data-theme="latte"] {
+    --bg: #faf6f1; --panel: #fffdfa; --sidebar: #f4ece2;
+    --ink: #241c15; --ink-2: #4a3c30; --muted: #857466; --faint: #b3a597;
+    --line: #e8ddd0; --line-soft: #f0e8dd;
+    --green: #4a6b4f; --green-soft: #eef3ec; --green-border: #d3e0cf;
+    --amber: #8c5a2e; --amber-soft: #f9f0e4; --amber-border: #e6d3ba;
+    --blue: #5a6b8c; --violet: #7d6a94;
+    --ctx-system: #5a6b8c; --ctx-tools: #7d6a94;
+}
+
+html[data-theme="sakura"] {
+    --bg: #fbf5f6; --panel: #fffcfd; --sidebar: #f6ecee;
+    --ink: #241a1e; --ink-2: #4a343c; --muted: #8a7079; --faint: #b8a3aa;
+    --line: #ecdde1; --line-soft: #f4e9ec;
+    --green: #4a6b5c; --green-soft: #eef3f0; --green-border: #d3e0d9;
+    --amber: #a8762a; --amber-soft: #faf2e6; --amber-border: #e8d8b8;
+    --red: #b04a68; --red-soft: #fbeef2; --red-border: #f0cdd8;
+    --blue: #6b5f8a; --violet: #8a6a94;
+    --ctx-system: #6b5f8a; --ctx-tools: #8a6a94;
+}
+
+/* ============================================================
+   基础重置
+   ============================================================ */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body { height: 100%; }
+
+body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: #e4dfd2; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; }
+input, textarea { font-family: inherit; }
+a { color: inherit; }
+
+/* 滚动条：细、低对比 */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d9d6cd; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #c6c2b7; }

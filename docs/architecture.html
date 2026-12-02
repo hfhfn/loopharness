@@ -1,0 +1,1486 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LoopHarness 架构全景图：前端、HTTP/SSE、五阶段编排、模型与工具能力层、学习模式旁路。">
+<title>LoopHarness 架构全景图</title>
+<style>
+  /* ============================================================
+     主题变量
+     ============================================================ */
+  :root {
+    color-scheme: light;
+    --paper: #f6f4ee;
+    --panel: #fffdf8;
+    --panel-2: #fbf9f3;
+    --ink: #1d1c1a;
+    --ink-2: #393630;
+    --muted: #6f6a61;
+    --line: #ddd7ca;
+    --line-strong: #b8b1a2;
+    --accent: #9a4a1e;
+    --code-bg: #f0ede5;
+    --grid: rgba(29, 28, 26, .035);
+    --shadow: 0 18px 50px -30px rgba(29, 28, 26, .45);
+    --sans: "Segoe UI", -apple-system, BlinkMacSystemFont, "PingFang SC",
+            "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+    --mono: "Cascadia Code", "JetBrains Mono", "SFMono-Regular", Consolas,
+            "Liberation Mono", Menlo, monospace;
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --paper: #131416;
+    --panel: #1b1d20;
+    --panel-2: #202326;
+    --ink: #ece9e1;
+    --ink-2: #cfcbc1;
+    --muted: #9c978c;
+    --line: #33373c;
+    --line-strong: #4a4f55;
+    --accent: #e08a5b;
+    --code-bg: #17191c;
+    --grid: rgba(255, 255, 255, .035);
+    --shadow: 0 18px 50px -30px rgba(0, 0, 0, .8);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --paper: #131416;
+      --panel: #1b1d20;
+      --panel-2: #202326;
+      --ink: #ece9e1;
+      --ink-2: #cfcbc1;
+      --muted: #9c978c;
+      --line: #33373c;
+      --line-strong: #4a4f55;
+      --accent: #e08a5b;
+      --code-bg: #17191c;
+      --grid: rgba(255, 255, 255, .035);
+      --shadow: 0 18px 50px -30px rgba(0, 0, 0, .8);
+    }
+  }
+
+  /* 图层强调色 */
+  .l-front { --c: #2f6f5e; }
+  .l-http  { --c: #34558b; }
+  .l-core  { --c: #a04b22; }
+  .l-model { --c: #6a4d88; }
+  .l-tools { --c: #6b6a28; }
+  .l-ext   { --c: #4d5a63; }
+  .l-learn { --c: #2f6f5e; }
+
+  :root[data-theme="dark"] .l-front { --c: #5fbfa4; }
+  :root[data-theme="dark"] .l-http  { --c: #7c9de0; }
+  :root[data-theme="dark"] .l-core  { --c: #e08a5b; }
+  :root[data-theme="dark"] .l-model { --c: #b79ae0; }
+  :root[data-theme="dark"] .l-tools { --c: #c7b05f; }
+  :root[data-theme="dark"] .l-ext   { --c: #95a3ad; }
+  :root[data-theme="dark"] .l-learn { --c: #5fbfa4; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .l-front { --c: #5fbfa4; }
+    :root:not([data-theme="light"]) .l-http  { --c: #7c9de0; }
+    :root:not([data-theme="light"]) .l-core  { --c: #e08a5b; }
+    :root:not([data-theme="light"]) .l-model { --c: #b79ae0; }
+    :root:not([data-theme="light"]) .l-tools { --c: #c7b05f; }
+    :root:not([data-theme="light"]) .l-ext   { --c: #95a3ad; }
+    :root:not([data-theme="light"]) .l-learn { --c: #5fbfa4; }
+  }
+
+  /* ============================================================
+     基础
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background-color: var(--paper);
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .page {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 34px 28px 72px;
+  }
+
+  a { color: inherit; }
+
+  code, .mono { font-family: var(--mono); }
+
+  /* ============================================================
+     Hero
+     ============================================================ */
+  .hero {
+    padding: 8px 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .hero-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .theme-toggle {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: var(--panel);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .theme-toggle:hover { border-color: var(--accent); transform: rotate(18deg); }
+
+  h1 {
+    margin: 18px 0 14px;
+    font-size: clamp(40px, 7.2vw, 78px);
+    line-height: .98;
+    letter-spacing: -.035em;
+    font-weight: 800;
+  }
+
+  .lede {
+    max-width: 760px;
+    margin: 0;
+    color: var(--muted);
+    font-size: clamp(14.5px, 1.5vw, 17.5px);
+    line-height: 1.7;
+  }
+
+  .lede strong { color: var(--ink-2); font-weight: 600; }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .fact {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  .fact b {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 22px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .toc a {
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 1px;
+    transition: color .18s ease, border-color .18s ease;
+  }
+  .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px dashed var(--line);
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+
+  .lg-line {
+    position: relative;
+    width: 28px;
+    height: 1px;
+    background: var(--ink-2);
+  }
+  .lg-line::after {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -3px;
+    border-left: 5px solid var(--ink-2);
+    border-top: 3.5px solid transparent;
+    border-bottom: 3.5px solid transparent;
+  }
+  .lg-dash { width: 28px; border-top: 1px dashed var(--line-strong); }
+  .lg-block {
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--l-core, #a04b22);
+    border-color: var(--accent);
+    border-radius: 3px;
+  }
+  .lg-ext {
+    width: 17px;
+    height: 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 3px;
+  }
+
+  /* ============================================================
+     区块标题
+     ============================================================ */
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 58px 0 20px;
+  }
+  .sec-num {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: .06em;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 21px;
+    letter-spacing: -.015em;
+  }
+  .section-head p {
+    margin: 0 0 0 auto;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  /* ============================================================
+     架构地图
+     ============================================================ */
+  .map { display: flex; flex-direction: column; min-width: 0; }
+  .map > * { min-width: 0; max-width: 100%; }
+
+  .actor {
+    align-self: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    margin: 0 auto;
+    padding: 9px 28px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 999px;
+    background: var(--panel);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+  }
+  .actor span { font-weight: 400; font-size: 11px; color: var(--muted); }
+
+  /* 层间连接线 */
+  .link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 48px;
+  }
+  .link::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 7px;
+    width: 1px;
+    background: var(--line-strong);
+  }
+  .link::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 6px solid var(--line-strong);
+  }
+  .link-label {
+    position: relative;
+    z-index: 1;
+    max-width: 92%;
+    padding: 2px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .layer {
+    width: 100%;
+    min-width: 0;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--c);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .layer.dashed {
+    border-style: dashed;
+    border-left-style: dashed;
+    box-shadow: none;
+  }
+
+  .layer-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 14px 19px;
+    border-bottom: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .layer-head::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--c), transparent 78%);
+    opacity: .085;
+    pointer-events: none;
+  }
+  .layer-head > * { position: relative; z-index: 1; }
+
+  .idx {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--c);
+    border-radius: 9px;
+    color: var(--c);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .layer-title { min-width: 0; }
+  .layer-title h2 {
+    margin: 0;
+    font-size: 17px;
+    letter-spacing: -.01em;
+    line-height: 1.25;
+  }
+  .layer-title p {
+    margin: 1px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+
+  .layer-file {
+    margin-left: auto;
+    padding: 2px 8px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    white-space: nowrap;
+  }
+
+  .mods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+    gap: 9px;
+    padding: 15px 19px 19px;
+  }
+
+  .mod {
+    min-width: 0;
+    padding: 9px 11px 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-2);
+    transition: border-color .18s ease, transform .18s ease;
+  }
+  .mod:hover { border-color: var(--c); transform: translateY(-1px); }
+  .mod b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .mod b em {
+    margin-left: 5px;
+    color: var(--muted);
+    font-style: normal;
+    font-weight: 400;
+    font-size: 10px;
+  }
+  .mod span {
+    display: block;
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .mod.hot {
+    border-color: var(--c);
+    background: linear-gradient(180deg, var(--panel), var(--panel-2));
+  }
+  .mod.dim { opacity: .72; }
+
+  /* ============================================================
+     核心层：五阶段 + Agent Loop
+     ============================================================ */
+  .phases {
+    display: flex;
+    align-items: stretch;
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 15px 19px 8px;
+  }
+  .phase {
+    flex: 1 1 128px;
+    min-width: 0;
+    padding: 8px 10px 9px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel-2);
+  }
+  .phase i {
+    display: block;
+    color: var(--c);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-style: normal;
+  }
+  .phase b { display: block; font-size: 12.5px; line-height: 1.35; }
+  .phase span {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .phase.hot {
+    border-color: var(--c);
+    box-shadow: inset 0 0 0 1px var(--c);
+  }
+  .p-arrow {
+    display: flex;
+    align-items: center;
+    color: var(--line-strong);
+    font-size: 13px;
+    line-height: 1;
+  }
+
+  .loopbox {
+    margin: 8px 19px 15px;
+    padding: 11px 13px 12px;
+    border: 1px dashed var(--c);
+    border-radius: 12px;
+    background: var(--panel-2);
+  }
+  .loop-title {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 9px;
+  }
+  .loop-title b {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--c);
+  }
+  .loop-title em {
+    margin-left: auto;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-style: normal;
+  }
+  .loop-flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .lnode {
+    flex: 1 1 96px;
+    min-width: 0;
+    padding: 6px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-align: center;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .lnode small {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 9.5px;
+  }
+  .lnode.hot { border-color: var(--c); color: var(--c); }
+  .larrow { color: var(--muted); font-size: 11px; line-height: 1; }
+  .loopback {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-align: center;
+  }
+
+  .support { padding: 0 19px 19px; }
+  .support-label {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+  }
+  .support-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(146px, 1fr));
+    gap: 7px;
+  }
+  .sup {
+    padding: 7px 9px 8px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel-2);
+  }
+  .sup b {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1.4;
+  }
+  .sup span {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.45;
+  }
+
+  /* ============================================================
+     能力层 / 外部层网格
+     ============================================================ */
+  .ability-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .ext-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .flowlet {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px 19px 17px;
+  }
+  .flowlet-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel-2);
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .flowlet-row code { color: var(--c); font-size: 10.5px; }
+  .flowlet-row .sep { color: var(--line-strong); }
+  .flowlet-note {
+    padding: 1px 2px 0;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+
+  .big-num {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--c);
+  }
+
+  .tagline {
+    display: inline-block;
+    margin-left: 7px;
+    padding: 1px 7px;
+    border: 1px solid var(--c);
+    border-radius: 999px;
+    color: var(--c);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    vertical-align: 1px;
+  }
+
+  /* ============================================================
+     三条关键动线
+     ============================================================ */
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .flowcard {
+    padding: 18px 18px 16px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+  .flowcard-head {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .flowcard-head .fnum {
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .flowcard h3 { margin: 0; font-size: 15px; letter-spacing: -.01em; }
+  .flowcard .sub {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .steps {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: s;
+  }
+  .steps li {
+    position: relative;
+    padding: 0 0 11px 27px;
+    color: var(--ink-2);
+    font-size: 12px;
+    line-height: 1.55;
+    counter-increment: s;
+  }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li::before {
+    content: counter(s);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 9.5px;
+    line-height: 1;
+  }
+  .steps code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--code-bg);
+    color: var(--ink);
+    font-size: 10.5px;
+  }
+  .steps b { font-weight: 600; }
+
+  /* ============================================================
+     事件契约
+     ============================================================ */
+  .contract-grid {
+    display: grid;
+    grid-template-columns: 1.05fr .95fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .contract-card {
+    padding: 19px 20px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: var(--shadow);
+  }
+  .contract-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .contract-card p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.65;
+  }
+  .contract-card p + p { margin-top: 8px; }
+  .fams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-top: 14px;
+  }
+  .fam {
+    padding: 4px 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+  }
+  .fam b { color: var(--accent); font-weight: 600; }
+  .fam span { color: var(--muted); }
+
+  pre {
+    margin: 0;
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--code-bg);
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.65;
+    overflow: auto;
+  }
+  pre .k { color: var(--accent); }
+  pre .s { color: #2f6f5e; }
+  :root[data-theme="dark"] pre .s { color: #7fd0b6; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) pre .s { color: #7fd0b6; }
+  }
+
+  .code-caption {
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 10.5px;
+    line-height: 1.5;
+  }
+
+  /* ============================================================
+     Footer
+     ============================================================ */
+  footer {
+    margin-top: 58px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    align-items: baseline;
+    color: var(--muted);
+    font-size: 11.5px;
+  }
+  footer .quote {
+    margin-left: auto;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  /* ============================================================
+     响应式
+     ============================================================ */
+  @media (max-width: 1000px) {
+    .ability-grid { grid-template-columns: 1fr; }
+    .ext-grid { grid-template-columns: 1fr 1fr; }
+    .flow-grid { grid-template-columns: 1fr 1fr; }
+    .contract-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 720px) {
+    .page { padding: 24px 16px 56px; }
+    .section-head p { margin-left: 0; flex-basis: 100%; }
+    .layer-file { display: none; }
+    .p-arrow { display: none; }
+    .phase { flex-basis: 100%; }
+    .loop-flow { display: grid; grid-template-columns: 1fr; gap: 5px; }
+    .loop-flow .larrow { display: none; }
+    .ext-grid, .flow-grid { grid-template-columns: 1fr; }
+    .link { height: 40px; }
+    .link-label { white-space: normal; text-align: center; max-width: 82vw; }
+    footer .quote { margin-left: 0; flex-basis: 100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition: none !important; }
+  }
+
+  /* ============================================================
+     打印
+     ============================================================ */
+  @media print {
+    :root {
+      --paper: #fff;
+      --panel: #fff;
+      --panel-2: #fff;
+      --ink: #111;
+      --ink-2: #222;
+      --muted: #555;
+      --line: #ccc;
+      --line-strong: #999;
+      --code-bg: #f4f4f4;
+      --grid: transparent;
+      --shadow: none;
+    }
+    body { background: #fff; }
+    .page { max-width: none; padding: 0; }
+    .theme-toggle, .toc { display: none; }
+    .layer, .flowcard, .contract-card { break-inside: avoid; }
+    .link { height: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ========================================================== Hero -->
+  <header class="hero">
+    <div class="hero-top">
+      <div class="kicker">LoopHarness / Architecture Panorama</div>
+      <button class="theme-toggle" id="themeToggle" type="button" aria-label="切换深浅色" title="切换深浅色">◐</button>
+    </div>
+
+    <h1>架构全景图</h1>
+    <p class="lede">
+      把 Agent 拆开给你看：<strong>一张不断变长的工具清单，加一个循环</strong>。
+      下面是这套零依赖 Harness 的分层结构、数据流、人机审批阻塞点，以及学习模式的零侵入旁路。
+    </p>
+
+    <div class="facts" aria-label="关键数字">
+      <span class="fact"><b>0</b> 第三方依赖</span>
+      <span class="fact"><b>13</b> 内置工具</span>
+      <span class="fact"><b>23</b> 事件类型</span>
+      <span class="fact"><b>26</b> 教学场景</span>
+      <span class="fact"><b>7</b> 主题皮肤</span>
+      <span class="fact"><b>≈7.3k</b> 行 Python / JS</span>
+      <span class="fact"><b>v1.0.0</b></span>
+    </div>
+
+    <nav class="toc" aria-label="目录">
+      <a href="#layers">01 / 分层架构</a>
+      <a href="#flows">02 / 三条关键动线</a>
+      <a href="#contract">03 / 事件契约</a>
+    </nav>
+
+    <div class="legend" aria-label="图例">
+      <span class="legend-item"><i class="lg-line" aria-hidden="true"></i>同步调用</span>
+      <span class="legend-item"><i class="lg-dash" aria-hidden="true"></i>事件流 / 旁路</span>
+      <span class="legend-item"><i class="lg-block" aria-hidden="true"></i>人工阻塞点</span>
+      <span class="legend-item"><i class="lg-ext" aria-hidden="true"></i>外部系统 / 磁盘</span>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- ======================================================== 01 分层 -->
+    <section id="layers" aria-labelledby="layers-title">
+      <div class="section-head">
+        <span class="sec-num">01</span>
+        <h2 id="layers-title">分层架构</h2>
+        <p>自上而下是请求路径；虚线是事件流与旁路。</p>
+      </div>
+
+      <div class="map">
+
+        <!-- 用户 -->
+        <div class="actor">
+          用户 / 浏览器
+          <span>输入问题 · 批准命令 · 观察执行轨迹</span>
+        </div>
+
+        <div class="link"><span class="link-label">HTTP 请求 · SSE 事件流</span></div>
+
+        <!-- 01 前端 -->
+        <section class="layer l-front" aria-label="前端表示层">
+          <div class="layer-head">
+            <span class="idx">01</span>
+            <div class="layer-title">
+              <h2>前端表示层</h2>
+              <p>原生 HTML / CSS / JS，无构建 · 三栏布局 · 执行全程可见</p>
+            </div>
+            <span class="layer-file">loopharness/web/</span>
+          </div>
+          <div class="mods">
+            <div class="mod hot">
+              <b>app.js <em>893 行</em></b>
+              <span>编排层：会话管理、SSE 分发、三张面板联动、交互细节</span>
+            </div>
+            <div class="mod">
+              <b>api.js <em>184 行</em></b>
+              <span>fetch 封装 + SSE 帧解析，所有请求的唯一入口</span>
+            </div>
+            <div class="mod">
+              <b>render-chat.js <em>406 行</em></b>
+              <span>中栏：消息气泡、工具卡、审批卡、压缩横幅</span>
+            </div>
+            <div class="mod">
+              <b>seq.js <em>322 行</em></b>
+              <span>手绘 SVG 时序图：四条泳道、loop 框、参数气泡</span>
+            </div>
+            <div class="mod">
+              <b>context.js <em>88 行</em></b>
+              <span>五色堆叠条 + 五类上下文拆账</span>
+            </div>
+            <div class="mod">
+              <b>compaction.js <em>175 行</em></b>
+              <span>水位进度条、压缩算法图解、逐回合 token sparkline</span>
+            </div>
+            <div class="mod">
+              <b>learn.js <em>885 行</em></b>
+              <span>学习模式：课程导航、等距地图、执行轨迹、挂起态</span>
+            </div>
+            <div class="mod">
+              <b>md.js <em>195 行</em></b>
+              <span>迷你 Markdown 渲染，零依赖</span>
+            </div>
+            <div class="mod">
+              <b>tokens.css <em>7 套主题</em></b>
+              <span>设计 token + 三栏骨架 + 聊天 / 面板 / 学习样式</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span class="link-label">POST /api/chat/stream · POST /api/approve · SSE 回推</span></div>
+
+        <!-- 02 HTTP -->
+        <section class="layer l-http" aria-label="HTTP 接入层">
+          <div class="layer-head">
+            <span class="idx">02</span>
+            <div class="layer-title">
+              <h2>HTTP 接入层</h2>
+              <p>零依赖 ThreadingHTTPServer · 静态托管 · REST + SSE</p>
+            </div>
+            <span class="layer-file">loopharness/server/ · 6 模块</span>
+          </div>
+          <div class="mods">
+            <div class="mod hot">
+              <b>routes.py</b>
+              <span>Handler：REST 路由 / _chat_stream / _learn_stream / _approve</span>
+            </div>
+            <div class="mod hot">
+              <b>sse.py</b>
+              <span>SSE 通道：事件进 queue，HTTP 线程写 wfile，15s 心跳</span>
+            </div>
+            <div class="mod">
+              <b>app.py</b>
+              <span>进程级状态：会话 / 引擎池 / 学习池 / 模型热替换</span>
+            </div>
+            <div class="mod">
+              <b>config.py</b>
+              <span>配置落盘 + build_model：有 key → OpenAI 兼容，否则 Mock</span>
+            </div>
+            <div class="mod">
+              <b>static.py</b>
+              <span>web/ 原样托管，开发期关闭缓存，防目录穿越</span>
+            </div>
+            <div class="mod">
+              <b>runner.py</b>
+              <span>启动 ThreadingHTTPServer + 打印引擎 / 模型 / 工作区</span>
+            </div>
+            <div class="mod">
+              <b>SessionStore</b>
+              <span>sessions.py：会话落盘 / 原子写 / 损坏文件降级</span>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span class="link-label">engine.chat(message, on_event) · 每个状态变化 emit 一个事件</span></div>
+
+        <!-- 03 核心 -->
+        <section class="layer l-core" aria-label="核心编排层">
+          <div class="layer-head">
+            <span class="idx">03</span>
+            <div class="layer-title">
+              <h2>核心编排层 · native</h2>
+              <p>五阶段生命周期 + Agent Loop · 全部秘密在一个 428 行的文件里</p>
+            </div>
+            <span class="layer-file">loopharness/engines/harness.py · 428 行</span>
+          </div>
+
+          <!-- 五阶段 -->
+          <div class="phases" aria-label="五阶段生命周期">
+            <div class="phase">
+              <i>PHASE 01</i>
+              <b>输入守卫</b>
+              <span>≤ 300 字 / 敏感词；被拦的输入不进模型</span>
+            </div>
+            <div class="p-arrow" aria-hidden="true">→</div>
+            <div class="phase">
+              <i>PHASE 02</i>
+              <b>组装上下文</b>
+              <span>system + 工具 + 记忆 + 待办 + 历史</span>
+            </div>
+            <div class="p-arrow" aria-hidden="true">→</div>
+            <div class="phase hot">
+              <i>PHASE 03</i>
+              <b>Agent Loop</b>
+              <span>最多 8 轮：模型 → 工具 → 回填观察</span>
+            </div>
+            <div class="p-arrow" aria-hidden="true">→</div>
+            <div class="phase">
+              <i>PHASE 04</i>
+              <b>输出守卫</b>
+              <span>敏感内容替换，不把风险内容交给用户</span>
+            </div>
+            <div class="p-arrow" aria-hidden="true">→</div>
+            <div class="phase">
+              <i>PHASE 05</i>
+              <b>回写 + 压缩</b>
+              <span>&gt; 16 条触发摘要，保留最近 6 条</span>
+            </div>
+          </div>
+
+          <!-- Loop -->
+          <div class="loopbox" aria-label="Agent Loop">
+            <div class="loop-title">
+              <b>AGENT LOOP</b>
+              <em>MAX_STEPS = 8 · 达到上限触发保险丝</em>
+            </div>
+            <div class="loop-flow">
+              <div class="lnode">model.chat()<small>messages + tools</small></div>
+              <span class="larrow" aria-hidden="true">→</span>
+              <div class="lnode">有 tool_calls？<small>无 → 最终文本收敛</small></div>
+              <span class="larrow" aria-hidden="true">→</span>
+              <div class="lnode">工具守卫<small>guardrails.check_tool</small></div>
+              <span class="larrow" aria-hidden="true">→</span>
+              <div class="lnode hot">人工审批<small>120s 默认拒绝</small></div>
+              <span class="larrow" aria-hidden="true">→</span>
+              <div class="lnode">执行工具<small>Toolbox.run(args)</small></div>
+              <span class="larrow" aria-hidden="true">→</span>
+              <div class="lnode">回填观察<small>Message.tool_result</small></div>
+            </div>
+            <div class="loopback">↺ 回填后回到模型，进入下一轮；工具结果单条超过 6000 字符先截断</div>
+          </div>
+
+          <!-- 支撑模块 -->
+          <div class="support">
+            <div class="support-label">Cross-cutting / 支撑模块</div>
+            <div class="support-grid">
+              <div class="sup">
+                <b>events.py</b>
+                <span>Event / Trace / SSE 帧，前后端唯一契约</span>
+              </div>
+              <div class="sup">
+                <b>guardrails.py</b>
+                <span>输入 / 工具 / 输出三层护栏，低成本规则先跑</span>
+              </div>
+              <div class="sup">
+                <b>approval.py</b>
+                <span>threading.Event 阻塞等待，超时默认 deny</span>
+              </div>
+              <div class="sup">
+                <b>compaction.py</b>
+                <span>阈值 16 / 保留 6 / 摘要失败有兜底</span>
+              </div>
+              <div class="sup">
+                <b>tokens.py</b>
+                <span>CJK ≈ 1 字 1 token，其余 ≈ 4 字符 1 token</span>
+              </div>
+              <div class="sup">
+                <b>memory.py</b>
+                <span>跨轮事实 + 待办；历史会被压缩，记忆不会</span>
+              </div>
+              <div class="sup">
+                <b>sessions.py</b>
+                <span>会话 / 回合持久化，进程重启后历史仍在</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="link"><span class="link-label">默认 engine = native · 可选 engine = langgraph</span></div>
+
+        <!-- LangGraph 并列引擎 -->
+        <section class="layer l-learn dashed" aria-label="LangGraph 引擎旁路">
+          <div class="layer-head">
+            <span class="idx">LG</span>
+            <div class="layer-title">
+              <h2>LangGraph 引擎 · 并列路径</h2>
+              <p>同契约、可切换 · StateGraph + 检查点 + interrupt 审批</p>
+            </div>
+            <span class="layer-file">loopharness/engines/langgraph/</span>
+          </div>
+          <div class="mods">
+            <div class="mod hot">
+              <b>engine.py</b>
+              <span>chat / state / reset / close；与原生 Harness 同接口</span>
+            </div>
+            <div class="mod">
+              <b>graph.py</b>
+              <span>StateGraph 装配：guard → prepare → model ↔ tools → output → commit</span>
+            </div>
+            <div class="mod">
+              <b>state.py</b>
+              <span>history / working 分离，压缩口径与原生一致</span>
+            </div>
+            <div class="mod">
+              <b>context.py</b>
+              <span>RunContext：模型 / 工具 / 事件注入</span>
+            </div>
+            <div class="mod">
+              <b>routing.py</b>
+              <span>纯条件边：blocked / tool_calls / final</span>
+            </div>
+            <div class="mod">
+              <b>models.py</b>
+              <span>ChatOpenAI / Mock 适配器</span>
+            </div>
+            <div class="mod">
+              <b>messages.py</b>
+              <span>LangChain ↔ LoopHarness 消息转换 + 拆账</span>
+            </div>
+            <div class="mod">
+              <b>nodes/</b>
+              <span>guard_input / prepare / model / tools / output_guard / commit / compaction</span>
+            </div>
+          </div>
+          <div class="flowlet">
+            <div class="flowlet-row"><code>interrupt()</code><span class="sep">→</span>Command(resume=...)<span class="sep">→</span>InMemorySaver</div>
+            <div class="flowlet-note">引擎层把暂停桥接回原审批卡；前端仍然只看到一条 SSE 连接。</div>
+          </div>
+        </section>
+
+        <div class="link"><span class="link-label">两个引擎共用：model.chat(...) · tool.run(...)</span></div>
+
+        <!-- 能力层：模型 + 工具 -->
+        <div class="ability-grid">
+          <section class="layer l-model" aria-label="模型能力层">
+            <div class="layer-head">
+              <span class="idx">04</span>
+              <div class="layer-title">
+                <h2>模型抽象层</h2>
+                <p>Harness 只依赖一个签名 · 骨架与大脑分离</p>
+              </div>
+              <span class="layer-file">loopharness/llm/</span>
+            </div>
+            <div class="mods">
+              <div class="mod hot">
+                <b>ChatModel <em>88 行</em></b>
+                <span>chat(messages, tools, on_delta) → ChatResponse</span>
+              </div>
+              <div class="mod">
+                <b>OpenAiChatModel <em>187 行</em></b>
+                <span>urllib + SSE 流式；tool_calls 参数分片按 index 拼接</span>
+              </div>
+              <div class="mod">
+                <b>MockChatModel <em>320 行</em></b>
+                <span>26 套教学剧本，返回真正的原生 tool_calls：协议真、智能演</span>
+              </div>
+              <div class="mod">
+                <b>Message / ToolCall <em>协议</em></b>
+                <span>system / user / assistant / tool 四种角色 + OpenAI 序列化</span>
+              </div>
+              <div class="mod">
+                <b>_proxy_opener()</b>
+                <span>尊重 HTTPS_PROXY / HTTP_PROXY；本机代理自动生效</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="layer l-tools" aria-label="工具能力层">
+            <div class="layer-head">
+              <span class="idx">05</span>
+              <div class="layer-title">
+                <h2>工具能力层</h2>
+                <p>一张不断变长的工具清单 · 13 个已注册工具</p>
+              </div>
+              <span class="layer-file">loopharness/tools/</span>
+            </div>
+            <div class="mods">
+              <div class="mod hot">
+                <b>ToolStrategy / Toolbox <em>105 行</em></b>
+                <span>name / description / schema / run；注册即获得能力</span>
+              </div>
+              <div class="mod">
+                <b>fs_read · fs_write · fs_edit<br>fs_glob · fs_grep</b>
+                <span>5 个文件工具；路径统一经 _resolve 限制在 workspace 内</span>
+              </div>
+              <div class="mod">
+                <b>run_command <em>163 行</em></b>
+                <span>只读白名单；管道逐段审查；写 / 删 / 改升级人工审批</span>
+              </div>
+              <div class="mod">
+                <b>calculator <em>84 行</em></b>
+                <span>AST 白名单求值，绝不 eval</span>
+              </div>
+              <div class="mod">
+                <b>get_time · get_weather · web_fetch</b>
+                <span>天气与抓取默认 Mock，可切真实数据源</span>
+              </div>
+              <div class="mod">
+                <b>memory · todo · ask_user</b>
+                <span>把记忆、计划、提问做成模型可主动调用的工具</span>
+              </div>
+              <div class="mod dim">
+                <b>dispatch_subagent</b>
+                <span>已定义、默认未注册：子代理机制的预留接口</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="link"><span class="link-label">HTTPS（可走代理）· 本地子进程 / 文件系统 · 磁盘持久化</span></div>
+
+        <!-- 外部与持久化 -->
+        <div class="ext-grid">
+          <section class="layer l-ext" aria-label="模型服务端点">
+            <div class="layer-head">
+              <span class="idx">06</span>
+              <div class="layer-title">
+                <h2>模型服务端点</h2>
+                <p>OpenAI 兼容接口，换厂商只改配置</p>
+              </div>
+            </div>
+            <div class="flowlet">
+              <div class="flowlet-row"><code>POST</code><span class="sep">·</span>{baseUrl}/chat/completions</div>
+              <div class="flowlet-row">DeepSeek / 通义 / 智谱 / Ollama</div>
+              <div class="flowlet-row">流式 delta · include_usage · tool_calls</div>
+              <div class="flowlet-note">未配置 key 或调用失败时，自动降级到内置 Mock，保证开箱即跑。</div>
+            </div>
+          </section>
+
+          <section class="layer l-learn dashed" aria-label="学习模式旁路">
+            <div class="layer-head">
+              <span class="idx">07</span>
+              <div class="layer-title">
+                <h2>学习模式 · 旁路<span class="tagline">零侵入</span></h2>
+                <p>包装 ToyAgent-Python，复用同一套事件与可视化</p>
+              </div>
+            </div>
+            <div class="flowlet">
+              <div class="flowlet-row"><code>/api/learn/chat/stream</code><span class="sep">→</span>LearnSession</div>
+              <div class="flowlet-row">ToyAgent-Python <span class="sep">·</span> 26 场景 / 7 分组</div>
+              <div class="flowlet-row"><code>agent.trace()</code><span class="sep">→</span>trace_to_seq()</div>
+              <div class="flowlet-row">14+ trace 类型 → lane / kind；补全动线、推断轮次</div>
+              <div class="flowlet-note">不改 ToyAgent 一行代码；教学场景与自由对话共用 events.py、SSE 与 seq.js。</div>
+            </div>
+          </section>
+
+          <section class="layer l-ext" aria-label="本地环境与持久化">
+            <div class="layer-head">
+              <span class="idx">08</span>
+              <div class="layer-title">
+                <h2>本地环境与持久化</h2>
+                <p>工具边界、配置与对话历史</p>
+              </div>
+            </div>
+            <div class="flowlet">
+              <div class="flowlet-row"><code>workspace/</code><span class="sep">·</span>工具唯一可访问根目录</div>
+              <div class="flowlet-row"><code>~/.loopharness/config.json</code></div>
+              <div class="flowlet-row"><code>~/.loopharness/data/sessions.json</code></div>
+              <div class="flowlet-row"><code>TOYAGENT_PY_PATH</code><span class="sep">·</span>外部仓库路径</div>
+              <div class="flowlet-note">进程内还有 History / Memory / Todos / ApprovalGate；历史可压缩，记忆与待办不随压缩丢失。</div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ======================================================== 02 动线 -->
+    <section id="flows" aria-labelledby="flows-title">
+      <div class="section-head">
+        <span class="sec-num">02</span>
+        <h2 id="flows-title">三条关键动线</h2>
+        <p>自由对话、人工审批、学习模式 —— 系统里最值得看清的三条路径。</p>
+      </div>
+
+      <div class="flow-grid">
+
+        <article class="flowcard">
+          <div class="flowcard-head">
+            <span class="fnum">A</span>
+            <h3>自由对话 · SSE 往返</h3>
+          </div>
+          <p class="sub">事件不是日志，是骨架：每一步都 emit，前端看到什么画什么。</p>
+          <ol class="steps">
+            <li><code>api.js</code> 发起 <code>POST /api/chat/stream</code>，携带 sessionId 与 message。</li>
+            <li><b>先读完 body，再发响应头</b>：顺序反了会让 HTTP/1.1 请求体残留成下一个请求。</li>
+            <li><code>App.harness()</code> 取或建 Harness，并恢复历史回合与记忆。</li>
+            <li>Agent Loop 跑在 <b>worker 线程</b>，事件进 queue；HTTP 线程只负责把事件写进 wfile。</li>
+            <li>前端按 <code>event.type</code> 分发到聊天、时序、上下文、压缩四个渲染器。</li>
+            <li><code>done</code> 后回合落盘 sessions.json；SSE 以 EOF 正常结束。</li>
+          </ol>
+        </article>
+
+        <article class="flowcard">
+          <div class="flowcard-head">
+            <span class="fnum">B</span>
+            <h3>人工审批 · 唯一阻塞点</h3>
+          </div>
+          <p class="sub">Agent Loop 可以停下来等人，但安全默认值必须是「不做」。</p>
+          <ol class="steps">
+            <li><code>guardrails.check_tool</code> 调 <code>RunCommand.review</code>，判定需要审批。</li>
+            <li><code>approval.req</code> 推给前端；卡片展示命令、原因与 120s 倒计时。</li>
+            <li>Agent Loop 阻塞在 <code>threading.Event.wait</code>，不占 HTTP 线程。</li>
+            <li>SSE 通道仍然活着：worker 与 HTTP 线程分离，空闲时每 15s 发一次 <code>: ping</code>。</li>
+            <li>用户点批准 → <code>POST /api/approve</code> → <code>gate.decide(callId)</code> 设置事件。</li>
+            <li>超时无决策 → <b>自动 deny</b>；选择 trust 则本会话同类工具后续免审。</li>
+          </ol>
+        </article>
+
+        <article class="flowcard">
+          <div class="flowcard-head">
+            <span class="fnum">C</span>
+            <h3>学习模式 · 零侵入旁路</h3>
+          </div>
+          <p class="sub">不嵌 iframe、不改对方代码，把 trace 当输入源，复用已验收的渲染器。</p>
+          <ol class="steps">
+            <li><code>POST /api/learn/chat/stream</code>，携带 stepId 与 message。</li>
+            <li><code>App.learn_session(stepId)</code> 取或建场景实例（记忆 / 挂起 / 定时任务都是有状态的）。</li>
+            <li><code>LearnSession.chat</code> 调用 ToyAgent 的 <code>agent.chat(text)</code>。</li>
+            <li>读取 <code>agent.trace()</code>，把 14+ 种类型映射成时序图的 lane / kind。</li>
+            <li>为工具执行补全 model→call 与 tool→return，缺一半就会「凭空产生结果」。</li>
+            <li>用同一套 SSE 事件与 <code>Seq.render()</code> 输出，不维护第二套画图代码。</li>
+          </ol>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ======================================================== 03 契约 -->
+    <section id="contract" aria-labelledby="contract-title">
+      <div class="section-head">
+        <span class="sec-num">03</span>
+        <h2 id="contract-title">事件契约</h2>
+        <p>前后端之间没有第二套协议，只有 Event 与 SSE。</p>
+      </div>
+
+      <div class="contract-grid">
+        <div class="contract-card">
+          <h3>一个事件 = 一次可观测的状态变化</h3>
+          <p>
+            Agent Loop 每走一步就产出一个 Event。服务端把它序列化成 SSE 帧推给浏览器，
+            浏览器按 <code>type</code> 分发。事件自带足够上下文，前端不需要再查接口拼装。
+          </p>
+          <p>
+            同一回合的事件按 <code>evSeq</code> 递增，可整体重放 —— 历史回合回看就靠这个。
+          </p>
+          <div class="fams" aria-label="事件族">
+            <span class="fam"><b>turn</b> <span>start / end</span></span>
+            <span class="fam"><b>guard</b> <span>input / block / tool / output / fuse</span></span>
+            <span class="fam"><b>context</b> <span>build</span></span>
+            <span class="fam"><b>model</b> <span>loop.step / delta / toolcalls / final / error</span></span>
+            <span class="fam"><b>tool</b> <span>start / end</span></span>
+            <span class="fam"><b>approval</b> <span>req / res</span></span>
+            <span class="fam"><b>compaction</b> <span>plan / watermark / compact</span></span>
+            <span class="fam"><b>learn</b> <span>start / step / pending</span></span>
+          </div>
+        </div>
+
+        <div class="contract-card">
+          <h3>SSE 帧长这样</h3>
+          <pre><code><span class="k">event:</span> tool.end
+<span class="k">data:</span> {<span class="s">"type"</span>:<span class="s">"tool.end"</span>,<span class="s">"callId"</span>:<span class="s">"call_7"</span>,
+      <span class="s">"name"</span>:<span class="s">"calculator"</span>,<span class="s">"ok"</span>:true,<span class="s">"ms"</span>:3,
+      <span class="s">"result"</span>:<span class="s">"31536000"</span>,<span class="s">"truncated"</span>:false}</code></pre>
+          <p class="code-caption">
+            23 种事件类型，覆盖守卫、模型、工具、审批、压缩、学习六类状态；
+            工具结果超过 6000 字符会先截断再进入上下文。
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <span>LoopHarness 架构全景 · 依据仓库源码整理 · 2026-12-02</span>
+    <span>Python 3.10+ · 零第三方依赖 · MIT</span>
+    <span class="quote">while True: model.chat(messages, tools) → tool_calls → execute → 回填</span>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('themeToggle');
+    var saved = null;
+    try { saved = localStorage.getItem('loopharness-theme'); } catch (e) { /* 忽略 */ }
+    if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+
+    btn.addEventListener('click', function () {
+      var current = root.getAttribute('data-theme');
+      if (!current) {
+        current = window.matchMedia &&
+          window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      var next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('loopharness-theme', next); } catch (e) { /* 忽略 */ }
+    });
+  })();
+</script>
+</body>
+</html>

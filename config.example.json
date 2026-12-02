@@ -1,0 +1,9 @@
+{
+  "_comment": "复制为 ~/.loopharness/config.json，或直接在页面里点「Mock 演示」配置。留空 apiKey 则自动使用 Mock 模型。engine 可选 native（默认，零依赖）/ langgraph（需安装可选依赖）。",
+  "engine": "native",
+  "baseUrl": "https://api.deepseek.com/v1",
+  "apiKey": "",
+  "model": "deepseek-chat",
+  "endpoint": "/chat/completions",
+  "workspace": "."
+}

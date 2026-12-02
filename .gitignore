@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# 虚拟环境
+.venv/
+venv/
+
+# 本地工具 / IDE
+.idea/
+.hermes/
+.vscode/
+
+# 测试与缓存
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# 日志
+*.log
+
+# 本地运行数据（默认在 ~/.loopharness，不在仓库内）
+# 如果改了 LOOPHARNESS_HOME 指向仓库，可取消下面一行
+# .loopharness/

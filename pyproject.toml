@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loopharness"
+version = "1.0.0"
+description = "把 Agent 拆开给你看：零依赖原生引擎 + 可选 LangGraph 1.x 引擎"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+# pip install -e ".[langgraph]"
+langgraph = [
+    "langgraph>=1.0,<2",
+    "langchain>=1.0,<2",
+    "langchain-openai>=1.0,<2",
+]
+
+[tool.setuptools.packages.find]
+include = ["loopharness*"]
+
+[tool.setuptools.package-data]
+loopharness = ["web/**/*"]

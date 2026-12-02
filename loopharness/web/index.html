@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="paper">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LoopHarness · 把 Agent 拆开给你看</title>
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/panel.css">
+    <link rel="stylesheet" href="css/learn.css">
+</head>
+<body>
+<div class="layout">
+
+    <!-- ==================== 左栏：会话列表 ==================== -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-mark">🐴</div>
+            <div class="brand-text">
+                <h1>LoopHarness</h1>
+                <p>把 Agent 拆开给你看</p>
+            </div>
+        </div>
+
+        <div class="mode-switch" id="modeSwitch">
+            <button class="mode-tab active" data-mode="harness">自由对话</button>
+            <button class="mode-tab" data-mode="learn">学习模式</button>
+        </div>
+
+        <button class="new-session" id="newSession">
+            <span class="ico">✎</span>
+            <span>新会话</span>
+        </button>
+
+        <div class="session-group">
+            <span>对话记录</span>
+            <span class="count" id="sessionCount"></span>
+        </div>
+
+        <div class="session-list" id="sessionList"></div>
+        <button class="load-more" id="loadMore" hidden></button>
+
+        <div class="sidebar-foot">
+            <a class="res-link" href="https://www.bilibili.com/video/BV1CNHL66Ekk" target="_blank" rel="noopener">
+                <span>视频教程</span><span class="arrow">↗</span>
+            </a>
+            <a class="res-link" href="https://github.com/fuzhengwei/ToyAgent" target="_blank" rel="noopener">
+                <span>参考工程 <b>ToyAgent</b></span><span class="arrow">↗</span>
+            </a>
+            <a class="res-link" href="#" id="modelLink">
+                <span>模型配置</span><span class="arrow">⚙</span>
+            </a>
+            <div class="theme-row" id="themeRow">
+                <span class="label">主题</span>
+                <button class="theme-dot active" data-theme="paper" title="纸面" style="--dot:#9a4a1e"></button>
+                <button class="theme-dot" data-theme="mist" title="青瓷" style="--dot:#2e6e5c"></button>
+                <button class="theme-dot" data-theme="ink" title="玄墨" style="--dot:#262626"></button>
+                <button class="theme-dot" data-theme="dusk" title="暮蓝" style="--dot:#33528a"></button>
+                <button class="theme-dot" data-theme="snow" title="纯白" style="--dot:#e9e9ee;box-shadow:inset 0 0 0 1px #c9c9cf"></button>
+                <button class="theme-dot" data-theme="latte" title="咖啡" style="--dot:#8c5a2e"></button>
+                <button class="theme-dot" data-theme="sakura" title="樱粉" style="--dot:#b04a68"></button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ==================== 中栏：对话 ==================== -->
+    <main class="main">
+        <header class="main-header">
+            <div class="header-title">
+                <b>LoopHarness</b> · 执行全程可见
+            </div>
+            <div class="header-actions">
+                <button class="btn ghost" id="resetBtn" title="清空本会话的记忆与历史">重置</button>
+            </div>
+        </header>
+
+        <section class="chat-area" id="chatArea">
+            <div class="chat-inner" id="chatInner"></div>
+        </section>
+
+        <footer class="composer">
+            <div class="composer-inner">
+                <div class="composer-row">
+                    <textarea id="input" rows="1"
+                              placeholder="输入消息，Enter 发送 · Shift+Enter 换行"></textarea>
+                    <button class="send-btn" id="sendBtn" title="发送">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                             stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 19V5M5 12l7-7 7 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="composer-meta">
+                    <span id="metaCtx">ctx 0 msgs</span>
+                    <span class="sep">·</span>
+                    <span id="metaTools">tools 0</span>
+                    <span class="sep">·</span>
+                    <span>SSE</span>
+                    <span class="right">
+                        <button class="meta-btn" id="modelBadge">
+                            <span class="model-dot"></span><span id="modelName">mock</span>
+                        </button>
+                    </span>
+                </div>
+            </div>
+        </footer>
+    </main>
+
+    <!-- ==================== 右栏：观测面板 ==================== -->
+    <aside class="panel" id="panel">
+        <div class="panel-resizer" id="panelResizer"></div>
+        <div class="panel-scroll">
+
+            <!-- SEQUENCE -->
+            <div class="pcard">
+                <div class="pcard-head">
+                    <span class="pcard-title"><span class="cn">执行时序</span> · SEQUENCE</span>
+                    <span class="pcard-sub">实时动线</span>
+                    <div class="pcard-tools">
+                        <button class="pcard-tool" id="seqFullscreen" title="全屏">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
+                            </svg>
+                        </button>
+                        <button class="pcard-tool" id="seqDownload" title="下载 SVG">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                 stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3v12M7 11l5 5 5-5M4 21h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="seq-wrap" id="seqWrap">
+                    <div class="seq-empty">发一条消息，这里会实时画出<br>用户 → Harness → 模型 → 工具 的动线</div>
+                </div>
+                <div class="seq-legend" id="seqLegend" hidden>
+                    <span class="item"><span class="line"></span>调用</span>
+                    <span class="item"><span class="line ret"></span>回传 / 观察</span>
+                    <span class="item"><span class="line guard"></span>守卫拦截</span>
+                    <span class="seq-loop-badge" id="loopBadge">loop:0</span>
+                </div>
+            </div>
+
+            <!-- CONTEXT -->
+            <div class="pcard">
+                <div class="pcard-head">
+                    <span class="pcard-title">📕 <span class="cn">书包 · 上下文</span></span>
+                    <span class="ctx-total" id="ctxTotal">— <span class="unit">tok</span></span>
+                </div>
+                <div class="pcard-body">
+                    <div class="ctx-bar" id="ctxBar"></div>
+                    <div class="ctx-list" id="ctxList"></div>
+                    <div class="ctx-note" id="ctxNote">
+                        发送后这里会拆开这一回合的上下文预算。
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPACTION -->
+            <div class="pcard">
+                <div class="pcard-head">
+                    <span class="pcard-title"><span class="cn">上下文压缩</span> · COMPACTION</span>
+                </div>
+                <div class="pcard-body">
+                    <div class="comp-tags">
+                        <span class="comp-tag">阈值 16 条</span>
+                        <span class="comp-tag">保留最近 6 条</span>
+                        <span class="comp-tag">摘要 = 一次 LLM 调用</span>
+                    </div>
+
+                    <div class="comp-water">
+                        <span class="label">历史水位 · 触发进度</span>
+                        <span class="num" id="compWater">0 <span class="max">/ 16 条</span></span>
+                    </div>
+                    <div class="comp-progress">
+                        <div class="comp-progress-fill" id="compFill" style="width:0%"></div>
+                    </div>
+                    <div class="comp-hint" id="compHint">还差 <b>16</b> 条触发压缩</div>
+
+                    <div class="comp-flow">
+                        <div class="comp-box before">
+                            <span class="num" id="compBefore">—</span>
+                            <span class="cap">压缩前历史</span>
+                        </div>
+                        <span class="comp-arrow">›</span>
+                        <div class="comp-box old">
+                            <span class="num" id="compOld">—</span>
+                            <span class="cap">旧历史 → LLM 摘要 ×1</span>
+                        </div>
+                        <span class="comp-plus">+</span>
+                        <div class="comp-box keep">
+                            <span class="num" id="compKeep">—</span>
+                            <span class="cap">最近原样保留</span>
+                        </div>
+                        <span class="comp-arrow">›</span>
+                        <div class="comp-box after">
+                            <span class="num" id="compAfter">—</span>
+                            <span class="cap">压缩后历史</span>
+                        </div>
+                    </div>
+                    <div class="comp-note" id="compNote">
+                        超阈值 → 把旧历史交给模型压成一条摘要、最近 6 条原样保留；<b>数字为触发时的预演</b>。
+                    </div>
+
+                    <div class="comp-chart-head">
+                        <span class="label">上下文规模 · 逐回合</span>
+                        <div class="legend">
+                            <span class="it"><span class="ln"></span>窗口 tokens</span>
+                            <span class="it"><span class="ln thr"></span>触发压缩</span>
+                        </div>
+                    </div>
+                    <div class="comp-chart" id="compChart">
+                        <svg id="compChartSvg" viewBox="0 0 400 70" preserveAspectRatio="none"></svg>
+                        <div class="chart-tip" id="chartTip"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+</div>
+
+<!-- ==================== 时序图全屏 ==================== -->
+<div class="seq-fullscreen" id="seqFullscreenModal">
+    <div class="seq-fullscreen-inner">
+        <div class="seq-fullscreen-head">
+            <h3>执行时序 · SEQUENCE</h3>
+            <span class="pcard-sub" id="fsLoopBadge">loop:0</span>
+            <button class="close" id="fsClose">✕</button>
+        </div>
+        <div id="fsSeqWrap"></div>
+    </div>
+</div>
+
+<!-- ==================== 模型配置弹窗 ==================== -->
+<div class="seq-fullscreen" id="modelModal">
+    <div class="seq-fullscreen-inner" style="max-width:520px">
+        <div class="seq-fullscreen-head">
+            <h3>⚙ 模型配置</h3>
+            <button class="close" id="modelClose">✕</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:14px">
+            填任意 <b>OpenAI 兼容</b>接口（DeepSeek / 通义 / 智谱 / Ollama…）。
+            留空则自动降级到内置 <b>Mock 模型</b> —— 协议是真的、智能是演的，全链路照常可跑。
+        </p>
+
+        <label style="display:block;margin-bottom:10px">
+            <span style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">接口地址 base-url</span>
+            <input id="cfgBaseUrl" placeholder="https://api.deepseek.com/v1"
+                   style="width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+                          font-size:12.5px;background:var(--bg);outline:none">
+        </label>
+        <label style="display:block;margin-bottom:10px">
+            <span style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">API Key</span>
+            <input id="cfgApiKey" type="password" placeholder="留空表示继续用 Mock"
+                   style="width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+                          font-size:12.5px;background:var(--bg);outline:none">
+        </label>
+        <label style="display:block;margin-bottom:10px">
+            <span style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">模型名称 model</span>
+            <input id="cfgModel" placeholder="deepseek-chat"
+                   style="width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:8px;
+                          font-size:12.5px;background:var(--bg);outline:none">
+        </label>
+
+        <div id="modelStatus" style="font-size:11.5px;color:var(--muted);min-height:18px;margin-bottom:10px"></div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn ghost" id="testModelBtn">测试连接</button>
+            <button class="btn ghost" id="useMockBtn">使用 Mock</button>
+            <span style="flex:1"></span>
+            <button class="btn primary" id="saveModelBtn">保存并生效</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast" hidden
+     style="position:fixed;bottom:26px;left:50%;transform:translateX(-50%);background:var(--ink);
+            color:#fff;font-size:12.5px;padding:9px 18px;border-radius:var(--r-pill);
+            box-shadow:var(--shadow-lg);z-index:300;animation:rise .2s ease"></div>
+
+<script src="js/md.js"></script>
+<script src="js/api.js"></script>
+<script src="js/seq.js"></script>
+<script src="js/context.js"></script>
+<script src="js/compaction.js"></script>
+<script src="js/render-chat.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

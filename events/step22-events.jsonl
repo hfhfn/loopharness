@@ -1,0 +1,103 @@
+{"seq":1,"ts":1795955000595,"type":"SESSION_STARTED","payload":{"scenario":"step22"}}
+{"seq":2,"ts":1795955000602,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":3,"ts":1795955000608,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":4,"ts":1795955000613,"type":"TURN_COMPLETED","payload":{"events":3}}
+{"seq":5,"ts":1795955868726,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":6,"ts":1795955868734,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":7,"ts":1795955868742,"type":"TURN_COMPLETED","payload":{"events":7}}
+{"seq":8,"ts":1795956188626,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":9,"ts":1795956188634,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":10,"ts":1795956188641,"type":"TURN_COMPLETED","payload":{"events":10}}
+{"seq":11,"ts":1795956188667,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫什么名字？"}}
+{"seq":12,"ts":1795956188674,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":13,"ts":1795956188680,"type":"TURN_COMPLETED","payload":{"events":13}}
+{"seq":14,"ts":1795956279739,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":15,"ts":1795956279747,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":16,"ts":1795956279756,"type":"TURN_COMPLETED","payload":{"events":16}}
+{"seq":17,"ts":1795956279783,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫什么名字？"}}
+{"seq":18,"ts":1795956279791,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":19,"ts":1795956279797,"type":"TURN_COMPLETED","payload":{"events":19}}
+{"seq":20,"ts":1795956286240,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":21,"ts":1795956286246,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":22,"ts":1795956286253,"type":"TURN_COMPLETED","payload":{"events":22}}
+{"seq":23,"ts":1795961116391,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":24,"ts":1795961116400,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":25,"ts":1795961116407,"type":"TURN_COMPLETED","payload":{"events":25}}
+{"seq":26,"ts":1795962057694,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":27,"ts":1795962057701,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":28,"ts":1795962057709,"type":"TURN_COMPLETED","payload":{"events":28}}
+{"seq":29,"ts":1795962233453,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":30,"ts":1795962233460,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":31,"ts":1795962233467,"type":"TURN_COMPLETED","payload":{"events":31}}
+{"seq":32,"ts":1795963049889,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":33,"ts":1795963049896,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":34,"ts":1795963049902,"type":"TURN_COMPLETED","payload":{"events":34}}
+{"seq":35,"ts":1795963152568,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":36,"ts":1795963152575,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":37,"ts":1795963152581,"type":"TURN_COMPLETED","payload":{"events":37}}
+{"seq":38,"ts":1795964459012,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":39,"ts":1795964459019,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":40,"ts":1795964459025,"type":"TURN_COMPLETED","payload":{"events":40}}
+{"seq":41,"ts":1795964660475,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":42,"ts":1795964660481,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":43,"ts":1795964660487,"type":"TURN_COMPLETED","payload":{"events":43}}
+{"seq":44,"ts":1795964833203,"type":"USER_MESSAGE_APPENDED","payload":{"content":"你好"}}
+{"seq":45,"ts":1795964833210,"type":"AGENT_REPLY_APPENDED","payload":{"content":"（Mock 模型）本轮会话由事件日志回放重建。多聊几轮再看 events/step22-events.jsonl，每一条对话都是不可变事件；「重置」删掉日志，记忆归零。"}}
+{"seq":46,"ts":1795964833215,"type":"TURN_COMPLETED","payload":{"events":46}}
+{"seq":47,"ts":1795965445421,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":48,"ts":1795965445429,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":49,"ts":1795965445436,"type":"TURN_COMPLETED","payload":{"events":49}}
+{"seq":50,"ts":1795965463193,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":51,"ts":1795965463201,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":52,"ts":1795965463207,"type":"TURN_COMPLETED","payload":{"events":52}}
+{"seq":53,"ts":1795965669687,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":54,"ts":1795965669695,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":55,"ts":1795965669702,"type":"TURN_COMPLETED","payload":{"events":55}}
+{"seq":56,"ts":1795966610569,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":57,"ts":1795966610576,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":58,"ts":1795966610582,"type":"TURN_COMPLETED","payload":{"events":58}}
+{"seq":59,"ts":1795966735302,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":60,"ts":1795966735308,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":61,"ts":1795966735314,"type":"TURN_COMPLETED","payload":{"events":61}}
+{"seq":62,"ts":1795967374570,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":63,"ts":1795967374577,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":64,"ts":1795967374582,"type":"TURN_COMPLETED","payload":{"events":64}}
+{"seq":65,"ts":1795967404979,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":66,"ts":1795967404987,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":67,"ts":1795967404994,"type":"TURN_COMPLETED","payload":{"events":67}}
+{"seq":68,"ts":1795967530207,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":69,"ts":1795967530215,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":70,"ts":1795967530221,"type":"TURN_COMPLETED","payload":{"events":70}}
+{"seq":71,"ts":1795968214717,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":72,"ts":1795968214725,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":73,"ts":1795968214731,"type":"TURN_COMPLETED","payload":{"events":73}}
+{"seq":74,"ts":1795968340693,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":75,"ts":1795968340701,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":76,"ts":1795968340708,"type":"TURN_COMPLETED","payload":{"events":76}}
+{"seq":77,"ts":1795968467631,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":78,"ts":1795968467641,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":79,"ts":1795968467648,"type":"TURN_COMPLETED","payload":{"events":79}}
+{"seq":80,"ts":1796183883368,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":81,"ts":1796183883369,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":82,"ts":1796183883370,"type":"TURN_COMPLETED","payload":{"events":82}}
+{"seq":83,"ts":1796184120490,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":84,"ts":1796184120492,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":85,"ts":1796184120493,"type":"TURN_COMPLETED","payload":{"events":85}}
+{"seq":86,"ts":1796195017600,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":87,"ts":1796195017602,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":88,"ts":1796195017603,"type":"TURN_COMPLETED","payload":{"events":88}}
+{"seq":89,"ts":1796195308474,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":90,"ts":1796195308475,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":91,"ts":1796195308475,"type":"TURN_COMPLETED","payload":{"events":91}}
+{"seq":92,"ts":1796195446815,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":93,"ts":1796195446818,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":94,"ts":1796195446819,"type":"TURN_COMPLETED","payload":{"events":94}}
+{"seq":95,"ts":1796195597025,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":96,"ts":1796195597026,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":97,"ts":1796195597027,"type":"TURN_COMPLETED","payload":{"events":97}}
+{"seq":98,"ts":1796195808946,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":99,"ts":1796195808948,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":100,"ts":1796195808949,"type":"TURN_COMPLETED","payload":{"events":100}}
+{"seq":101,"ts":1796195909092,"type":"USER_MESSAGE_APPENDED","payload":{"content":"我叫小傅哥"}}
+{"seq":102,"ts":1796195909095,"type":"AGENT_REPLY_APPENDED","payload":{"content":"你好，小傅哥！这次对话连同你的名字已作为事件写入 JSONL 日志 ——我的记忆不是内存变量，而是从日志投影出来的视图，服务重启也不丢。"}}
+{"seq":103,"ts":1796195909096,"type":"TURN_COMPLETED","payload":{"events":103}}
